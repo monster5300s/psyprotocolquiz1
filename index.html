@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Psy Protocol Quiz</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #d1b3ff, #b085f5);
+      color: #2d0157;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      transition: background 0.5s ease;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      box-shadow: 0 4px 25px rgba(0,0,0,0.2);
+      padding: 40px 30px;
+      width: 600px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin-bottom: 10px;
+      color: #45046a;
+    }
+
+    h2 {
+      margin-bottom: 25px;
+      font-size: 22px;
+      color: #3a006e;
+      line-height: 1.4;
+    }
+
+    .option {
+      background: #ede1ff;
+      color: #2d0157;
+      padding: 14px;
+      margin: 10px 0;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.3s ease;
+    }
+
+    .option:hover {
+      background: #d5b7ff;
+      transform: scale(1.02);
+    }
+
+    button {
+      background: #7a3ef5;
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 10px;
+      margin-top: 20px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: #5e26e1;
+      transform: scale(1.05);
+    }
+
+    #startScreen {
+      text-align: center;
+    }
+
+    #startScreen h1 {
+      font-size: 34px;
+      color: #3a006e;
+    }
+
+    #result h2 {
+      font-size: 26px;
+      margin-bottom: 10px;
+    }
+
+    #result p {
+      font-size: 18px;
+      color: #5b0080;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Start Screen -->
+  <div class="container" id="startScreen">
+    <h1>Welcome to the Psy Protocol Quiz</h1>
+    <p>Test your knowledge about the revolutionary Psy Protocol.</p>
+    <button id="startBtn">Start Quiz</button>
+  </div>
+
+  <!-- Quiz Screen -->
+  <div class="container" id="quizScreen" style="display:none;">
+    <h1>Psy Protocol Quiz</h1>
+    <h2 id="question">Loading...</h2>
+    <div id="options"></div>
+    <button id="nextBtn">Next</button>
+  </div>
+
+  <!-- Result Screen -->
+  <div class="container" id="result" style="display:none;"></div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+
+      const quizData = [
+        {
+          question: "What is the name of the state architecture used by Psy that allows users to have separate state trees and enables parallel transaction processing?",
+          options: [
+            "GLOBALSTATE Framework",
+            "PARTH (Parallel Ascending Recursive Tree Hierarchy)",
+            "USERSTATE Matrix",
+            "MERKLE-DOMAIN System"
+          ],
+          correct: 1
+        },
+        {
+          question: "In Psy’s model, transactions initiated by a user can only modify that user’s own state partition. What is the name of that user’s state tree?",
+          options: [
+            "USERDOMAIN (UDOM)",
+            "USTATE (User State Tree)",
+            "UCON (User Contract Tree)",
+            "CSTATE (Contract State Tree)"
+          ],
+          correct: 2
+        },
+        {
+          question: "Which of the following does Psy use to verify state transitions without re-executing all computations?",
+          options: [
+            "Proof of Stake (PoS)",
+            "Multi-signature consensus",
+            "End-to-end Zero-Knowledge Proofs (ZKPs)",
+            "Trusted hardware enclaves"
+          ],
+          correct: 2
+        },
+        {
+          question: "What is the name of Psy’s novel consensus mechanism that emphasizes work that directly contributes to network security and state verification?",
+          options: [
+            "Proof of Useful Work (PoUW)",
+            "Proof of Stake 2.0 (PoS2)",
+            "Proof of Parallel Execution (PoPE)",
+            "Proof of Aggregated Work (PoAW)"
+          ],
+          correct: 0
+        },
+        {
+          question: "Why does Psy claim its processing time scales as O(log n) rather than linearly with number of transactions?",
+          options: [
+            "Because it uses quantum computing for consensus",
+            "Because state writes are isolated per user and many transactions can execute in parallel",
+            "Because it limits the number of users per block artificially",
+            "Because it batches all transactions into one large computation"
+          ],
+          correct: 1
+        }
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+
+      const startScreen = document.getElementById("startScreen");
+      const quizScreen = document.getElementById("quizScreen");
+      const resultScreen = document.getElementById("result");
+      const questionEl = document.getElementById("question");
+      const optionsEl = document.getElementById("options");
+      const nextBtn = document.getElementById("nextBtn");
+      const startBtn = document.getElementById("startBtn");
+
+      startBtn.addEventListener("click", () => {
+        startScreen.style.display = "none";
+        quizScreen.style.display = "block";
+        loadQuestion();
+      });
+
+      function loadQuestion() {
+        const q = quizData[currentQuestion];
+        questionEl.textContent = q.question;
+        optionsEl.innerHTML = "";
+        q.options.forEach((opt, i) => {
+          const div = document.createElement("div");
+          div.classList.add("option");
+          div.textContent = opt;
+          div.addEventListener("click", () => selectOption(i));
+          optionsEl.appendChild(div);
+        });
+      }
+
+      function selectOption(index) {
+        const q = quizData[currentQuestion];
+        const options = document.querySelectorAll(".option");
+        options.forEach(opt => opt.style.pointerEvents = "none");
+        if (index === q.correct) {
+          options[index].style.background = "#9dffb0";
+          score++;
+        } else {
+          options[index].style.background = "#ffb3b3";
+          options[q.correct].style.background = "#9dffb0";
+        }
+      }
+
+      nextBtn.addEventListener("click", () => {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+          loadQuestion();
+        } else {
+          showResult();
+        }
+      });
+
+      function showResult() {
+        quizScreen.style.display = "none";
+        resultScreen.style.display = "block";
+        resultScreen.innerHTML = `
+          <h2>Your Score: ${score} / ${quizData.length}</h2>
+          <p>${score >= 3 ? "Excellent! You understand the Psy Protocol well." : "Keep learning and try again!"}</p>
+          <button onclick="location.reload()">Restart Quiz</button>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>
